@@ -150,6 +150,72 @@ Please run the revised lin.py program on Host U, configure the TUN interface acc
 
 At the same time, tun.py prints IP / ICMP 192.168.53.99 > 192.168.53.20 echo- request 0 / Raw as seen below.
 
+**Task 2.d: Write to the TUN Interface**
+
+After getting a packet from the TUN interface, if this packet is an ICMP echo request packet, construct a corresponding echo reply packet and write it to the TUN interface. Please provide evidence to show that the code works as expected.
+
+the above process can be done by using this code
+````
+#!/usr/bin/python3
+import fcntl
+import struct
+import os
+import time
+from scapy.all import *
+TUNSETIFF = 0x400454ca
+IFF_TUN = 0x0001
+IFF_TAP = 0x0002
+IFF_NO_PI = 0x1000
+
+# Create the tun interface
+tun = os.open("/dev/net/tun", os.O_RDWR)
+ifr = struct.pack('16sH', b'suz%d', IFF_TUN | IFF_NO_PI)
+ifname_bytes = fcntl.ioctl(tun, TUNSETIFF, ifr)
+
+# Get the interface name
+ifname = ifname_bytes.decode('UTF-8')[:16].strip("\x00")
+print("Interface Name: {}".format(ifname))
+# Configure the network interface
+os.system("ip addr add 192.168.53.99/24 dev {}".format(ifname))
+os.system("ip link set dev {} up".format(ifname))
+
+# Function to check if a packet is an ICMP echo reques
+def check_icmp_req(bytes_in):
+pkt_in = IP(bytes_in)
+if ICMP in pkt_in and pkt_in[ICMP].type == 8:
+return True
+return False
+
+# Function to create an ICMP echo reply
+def create_icmp_reply(bytes_in):
+pkt_in = IP(bytes_in)
+ip_out = IP(src=pkt_in.dst, dst=pkt_in.src)
+pkt_out = ip_out / pkt_in.payload
+pkt_out[ICMP].type = 0
+return bytes(pkt_out)
+while True:
+try:
+
+# Get a packet from the tun interface
+packet = os.read(tun, 2048)
+# Check if the packet is an ICMP echo request
+if check_icmp_req(packet):
+
+# Create an ICMP echo reply packet
+reply_bytes = create_icmp_reply(packet)
+
+# Write the reply to the tun interface
+os.write(tun, reply_bytes)
+else:
+
+# Process the packet using Scapy
+ip = IP(packet)
+print(ip.summary())
+except Exception as e:
+print(f"Error processing packet: {e}")
+time.sleep(1) # Adjust the sleep time as needed
+````
+
 
 
 
