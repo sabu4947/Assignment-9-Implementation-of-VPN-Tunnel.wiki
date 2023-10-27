@@ -290,6 +290,10 @@ Task 3: Send the IP Packet to VPN Server Through a Tunnel
 
 On Host U, a host in 192.168.53.0/24 , 192.168.53.20 was pinged as seen below.
 
+![11](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/c3b4023b-7029-45ac-823e-104c90e7c73f)
+
+As seen, the packets are transmitted but there were no ICMP echo reply packets. At the same time, Inside: 192.168.53.99 --> 192.168.53.20 statements are printed on the VPN Server as seen below.
+
 
 
 
