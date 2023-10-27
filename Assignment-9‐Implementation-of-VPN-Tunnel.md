@@ -271,7 +271,8 @@ except Exception as e:
 print(f"Error processing packet: {e}")
 time.sleep(1) # Adjust the sleep time as needed
 
-![10](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/a88461c4-43e8-413b-aefc-6f1cfa1bdea6)
+![10](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/ba733135-8cd1-4b43-8a0a-d4256afb0659)
+
 
 
 When sudo python3 task26.py is run, WireShark can be used to capture the packets in lin0 interface. After ping 192.168.53.20 is executed in a new terminal, WireShark logs the following packets:
