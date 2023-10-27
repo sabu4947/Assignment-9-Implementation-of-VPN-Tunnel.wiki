@@ -218,6 +218,59 @@ time.sleep(1) # Adjust the sleep time as needed
 
 ![9](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/38dbb170-9405-41ec-acfa-45a7ed3dc3a8)
 
+Instead of writing an IP packet to the interface, write some arbitrary data to the interface, and report your observation.
+
+````
+#!/usr/bin/python3
+import fcntl
+import struct
+import os
+import time
+from scapy.all import *
+TUNSETIFF = 0x400454ca
+IFF_TUN = 0x0001
+IFF_TAP = 0x0002
+IFF_NO_PI = 0x1000
+
+# Create the tun interface
+tun = os.open("/dev/net/tun", os.O_RDWR)
+ifr = struct.pack('16sH', b'suz%d', IFF_TUN | IFF_NO_PI)
+ifname_bytes = fcntl.ioctl(tun, TUNSETIFF, ifr)
+
+# Get the interface name
+ifname = ifname_bytes.decode('UTF-8')[:16].strip("\x00")
+print("Interface Name: {}".format(ifname))
+
+# Configure the network interface
+os.system("ip addr add 192.168.53.99/24 dev {}".format(ifname))
+os.system("ip link set dev {} up".format(ifname))
+
+# Function to check if a packet is an ICMP echo request
+def check_icmp_req(bytes_in):
+pkt_in = IP(bytes_in)
+if ICMP in pkt_in and pkt_in[ICMP].type == 8:
+return True
+return False
+while True:
+try:
+
+# Get a packet from the tun interface
+packet = os.read(tun, 2048)
+
+# Check if the packet is an ICMP echo request
+if check_icmp_req(packet):
+
+# Write arbitrary data to the tun interface
+os.write(tun, bytes("arbitrary data", encoding="utf-8"))
+else:
+
+# Process the packet using Scapy
+ip = IP(packet)
+print(ip.summary())
+except Exception as e:
+print(f"Error processing packet: {e}")
+time.sleep(1) # Adjust the sleep time as needed
+
 
 
 
