@@ -97,6 +97,10 @@ time.sleep(10)
 
 ![7](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/b89e4ab2-e02e-4313-8da3-a878c397fb75)
 
+In the first line, UP, LOWER_UP indicates that the Saba2 tunnel interface is enabled,and the device is connected to the network.
+
+The last line indicates that the IP address subnet 192.168.53.99/24 was assigned tothe tun interface.
+
 
 
 
