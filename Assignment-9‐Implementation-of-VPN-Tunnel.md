@@ -286,6 +286,11 @@ When sudo python3 task26.py is run, WireShark can be used to capture the packets
 
 Based on the above, it can be observed that because arbitrary data instead of IP packets were written to the interface, the bytes written to the tunnel were not valid and the request pings do not receive responses.
 
+Task 3: Send the IP Packet to VPN Server Through a Tunnel
+
+On Host U, a host in 192.168.53.0/24 , 192.168.53.20 was pinged as seen below.
+
+
 
 
 
