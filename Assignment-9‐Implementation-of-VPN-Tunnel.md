@@ -1,0 +1,68 @@
+**Experiment 9**
+
+**9 - Implementation of VPN Tunnel**
+
+**2 Task 1: Network Setup**
+
+Followed the instructions, and set-up the VM
+
+* https://seedsecuritylabs.org/Labs_16.04/Networking/VPN_Tunnel/
+* https://seedsecuritylabs.org/Labs_16.04/Documents/SEEDVM_VirtualBoxManual.pdf
+
+Create three VMs
+
+Cloned three virtual machines, 
+
+1. Client/Host U
+2. Host V
+3. Server
+
+Configured Static IP address
+
+![static ip](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/9f746c4b-4b39-4565-8cde-68a61ce0677c)
+
+Checking the ping commands to all the IP
+
+![ping server](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/e0aed2ba-6272-4430-a3e8-532430a220d4)
+
+![ping server2](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/05156517-aefd-47de-9489-fefcf14cce05)
+
+The devices are not connecting since that are not on the same network.
+
+**Task 2: Create and Configure TUN Interface**
+
+**Task 2.a: Name of the Interface**
+
+````
+import fcntl
+import struct
+import os
+import time
+from scapy.all import *
+TUNSETIFF = 0x400454ca
+IFF_TUN = 0x0001
+IFF_TAP = 0x0002
+IFF_NO_PI = 0x1000
+# Create the tun interface
+tun = os.open("/dev/net/tun", os.O_RDWR)
+ifr = struct.pack(’16sH’, b’ lin%d’, IFF_TUN | IFF_NO_PI)
+ifname_bytes = fcntl.ioctl(tun, TUNSETIFF, ifr)
+# Get the interface name
+ifname = ifname_bytes.decode(’UTF-8’)[:16].strip("\x00")
+print("Interface Name: {}".format(ifname))
+while True:
+time.sleep(10)
+````
+
+![4](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/7ccd3a39-bf16-4ab0-a9a1-25e0aeb778c3)
+
+the above code create a new TUN interface Saba0 ip address | grep lin0
+
+![5](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/ee0f7289-3b05-4962-a2c5-ff261de1aa60)
+
+
+
+
+
+
+
