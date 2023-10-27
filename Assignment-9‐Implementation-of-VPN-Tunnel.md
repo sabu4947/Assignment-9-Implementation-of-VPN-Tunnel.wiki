@@ -142,6 +142,14 @@ print(f"Error processing packet: {e}")
 time.sleep(1) # Adjust the sleep time as needed
 ````
 
+![8](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/8b78e03e-66d3-4339-bcda-34ada6a9c7a5)
+
+Please run the revised lin.py program on Host U, configure the TUN interface accordingly, and then conduct the following experiments. Please describe your observations:
+
+=> On Host U, ping a host in the 192.168.53.0/24 network. What are printed out by the lin.py program? What has happened? Why?
+
+At the same time, tun.py prints IP / ICMP 192.168.53.99 > 192.168.53.20 echo- request 0 / Raw as seen below.
+
 
 
 
