@@ -300,9 +300,170 @@ Our ultimate goal is to access the hosts inside the private network 192.168.60.0
 
 On Host U, a host in 192.168.60.0/24 , 192.168.60.20 , is pinged as shown below. Note that suz_client.py should still be running in a separate terminal.
 
+![image](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/cea0aa6a-3529-428f-810b-78c5528d09b4)
 
+However, the VPN Server does not receive the packets and thus the suz_server.py script does not output anything as seen below.
 
+![image](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/b30b9e08-2e18-41ed-8eb4-91d784920619)
 
+we need to solve this problem, so the ping packet can be sent through the tunnel. This is done through routing, i.e., packets going to the 192.168.60.0/24 network should be routed to the TUN interface and be given to the suz_client.py program.
+
+In tun_client.py , the following line can be added to route packets meant for 192.168.60.0/24 through the lin0 tunnel.
+
+os.system("ip route add 192.168.60.0/24 dev {}".format(ifname))
+
+since i incorporated this command in the code itself i omitted this On Host U, after the routing is done, 192.168.60.20 is pinged again as shown below
+
+![image](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/dd470137-103c-43f1-9c42-d90f1082c123)
+
+On the VPN Server, we can now see that the ICMP packets are received as shown below.
+
+Transferring of ICMP to the internal network
+
+````
+#!/usr/bin/python3
+import fcntl
+import struct
+import os
+import time
+import socket
+from scapy.all import *
+TUNSETIFF = 0x400454ca
+IFF_TUN = 0x0001
+IFF_TAP = 0x0002
+IFF_NO_PI = 0x1000
+# Configuration for the VPN Server
+SERVER_IP = "10.0.2.4" # Replace with the actual server IP address
+SERVER_PORT = 9090 # Replace with the actual server port number
+# Create the tun interface
+tun = os.open("/dev/net/tun", os.O_RDWR)
+ifr = struct.pack('16sH', b'suz%d', IFF_TUN | IFF_NO_PI)
+ifname_bytes = fcntl.ioctl(tun, TUNSETIFF, ifr)
+# Get the interface name
+ifname = ifname_bytes.decode('UTF-8')[:16].strip("\x00")
+print("Interface Name: {}".format(ifname))
+# Configure the network interface
+os.system("ip addr add 192.168.53.99/24 dev {}".format(ifname))
+os.system("ip link set dev {} up".format(ifname))
+# Create a UDP socket for sending data
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+# Function to check if a packet is an ICMP echo request
+def check_icmp_req(bytes_in):
+pkt_in = IP(bytes_in)
+if ICMP in pkt_in and pkt_in[ICMP].type == 8:
+return True
+return False
+# Function to create an ICMP echo reply
+def create_icmp_reply(bytes_in):
+pkt_in = IP(bytes_in)
+ip_out = IP(src=pkt_in.dst, dst=pkt_in.src)
+pkt_out = ip_out / pkt_in.payload
+pkt_out[ICMP].type = 0
+return bytes(pkt_out)
+try:
+while True:
+# Get a packet from the tun interface
+packet = os.read(tun, 2048)
+# Check if the packet is an ICMP echo request
+if check_icmp_req(packet):
+# Create an ICMP echo reply packet
+reply_bytes = create_icmp_reply(packet)
+# Write the reply to the tun interface
+os.write(tun, reply_bytes)
+else:
+# Send the packet via the tunnel using UDP
+sock.sendto(packet, (SERVER_IP, SERVER_PORT))
+time.sleep(1) # Adjust the sleep time as needed
+except Exception as e:
+print(f"Error processing packet: {e}")
+finally:
+# Close the resources when done
+os.close(tun)
+sock.close()
+````
+
+after this we will use the other client.py code to send ICMP packet to the internal network 192.168.60.1
+
+````
+#!/usr/bin/python3
+import fcntl
+import struct
+import os
+import time
+import socket
+from scapy.all import *
+TUNSETIFF = 0x400454ca
+IFF_TUN = 0x0001
+IFF_TAP = 0x0002
+IFF_NO_PI = 0x1000
+# Create the tun interface
+tun = os.open("/dev/net/tun", os.O_RDWR)
+ifr = struct.pack('16sH', b'suz%d', IFF_TUN | IFF_NO_PI)
+ifname_bytes = fcntl.ioctl(tun, TUNSETIFF, ifr)
+# Get the interface name
+ifname = ifname_bytes.decode('UTF-8')[:16].strip("\x00")
+print("Interface Name: {}".format(ifname))
+# Configure the network interface
+os.system("ip addr add 192.168.53.99/24 dev {}".format(ifname))
+os.system("ip link set dev {} up".format(ifname))
+# Add a route for the 192.168.60.0/24 network through the tun interface
+os.system("ip route add 192.168.60.0/24 dev {}".format(ifname))
+# Function to check if a packet is an ICMP echo request
+def check_icmp_req(bytes_in):
+pkt_in = IP(bytes_in)
+if ICMP in pkt_in and pkt_in[ICMP].type == 8:
+return True
+return False
+# Define the server's IP address and port
+SERVER_IP = "10.0.2.4" # Replace with the actual server IP address
+SERVER_PORT = 9090 # Replace with the actual server port number
+# Create a UDP socket
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+while True:
+try:
+# Get a packet from the tun interface
+packet = os.read(tun, 2048)
+# Check if the packet is an ICMP echo request
+if check_icmp_req(packet):
+# Write arbitrary data to the tun interface
+os.write(tun, bytes("arbitrary data", encoding="utf-8"))
+else:
+# Process the packet using Scapy
+ip = IP(packet)
+print(ip.summary())
+# Send the packet via the tunnel
+sock.sendto(packet, (SERVER_IP, SERVER_PORT))
+except Exception as e:
+print(f"Error processing packet: {e}")
+time.sleep(1) # Adjust the sleep time as needed
+````
+
+server program
+server program for task 3
+
+````
+#!/usr/bin/python3
+import socket
+from scapy.all import *
+
+IP_A = "0.0.0.0"
+PORT = 9090
+
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.bind((IP_A, PORT))
+
+while True:
+data, (ip, port) = sock.recvfrom(2048)
+print("{}:{} --> {}:{}".format(ip, port, IP_A, PORT))
+pkt = IP(data)
+print("Inside: {} --> {}".format(pkt.src, pkt.dst))
+````
+
+Task 4: Set Up the VPN Server
+
+Please modify suz_server.py, so it can do the following:
+
+Create a TUN interface and configure it.
 
 
 
