@@ -736,6 +736,8 @@ packet captured on host_v
 
 ![image](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/601060d5-4595-44fc-811b-bca33c5c93e9)
 
+the communication is flawless and all the packets are flowing correctly as per the observations
+
 
 
 
