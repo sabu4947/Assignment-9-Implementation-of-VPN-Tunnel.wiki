@@ -738,6 +738,11 @@ packet captured on host_v
 
 the communication is flawless and all the packets are flowing correctly as per the observations
 
+![image](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/38599d4b-a145-4fb7-af28-2ad07fa0ae7e)
+
+![image](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/1283ecfe-8cc3-4010-ac79-4f01e0cd722d)
+
+
 
 
 
