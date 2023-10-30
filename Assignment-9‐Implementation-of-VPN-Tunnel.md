@@ -728,6 +728,13 @@ packet captured on host_u
 
 ![image](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/af8590be-468f-4fbd-84a3-208eccd8e272)
 
+packet captured on gateway
+
+![image](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/be37e86f-4a1f-463b-941a-6e5e462edc0b)
+
+packet captured on host_v
+
+
 
 
 
