@@ -294,6 +294,13 @@ On Host U, a host in 192.168.53.0/24 , 192.168.53.20 was pinged as seen below.
 
 As seen, the packets are transmitted but there were no ICMP echo reply packets. At the same time, Inside: 192.168.53.99 --> 192.168.53.20 statements are printed on the VPN Server as seen below.
 
+![image](https://github.com/sabu4947/Assignment-9-Implementation-of-VPN-Tunnel/assets/54542719/e24f94ef-1b56-4144-a4fb-f7bd5e059c43)
+
+Our ultimate goal is to access the hosts inside the private network 192.168.60.0/24 using the tunnel. Let us ping Host V, and see whether the ICMP packet is sent to VPN Server through the tunnel. If not, what are the problems?
+
+On Host U, a host in 192.168.60.0/24 , 192.168.60.20 , is pinged as shown below. Note that suz_client.py should still be running in a separate terminal.
+
+
 
 
 
